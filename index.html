@@ -10,158 +10,171 @@
 /*
 VOICE: vui, gọn, như một trò chơi arcade nhỏ trong phòng tối rửa ảnh
 IDEA: phòng tối (darkroom) — đèn đỏ an toàn, cuộn phim, khay ảnh
-PICTURE: bàn chơi canvas lớn ở trên cùng; con rắn là dải phim, đầu là máy ảnh
+PICTURE: bàn chơi chiếm gần hết màn hình; rắn là dải phim, đầu là máy ảnh
 COLOUR and TYPE: nền đỏ sẫm #140a0a, đỏ đèn #d7262e, phim hổ phách #e8a33a; Bungee + Rubik
-LAYOUT: tiêu đề nhỏ, HUD, bàn chơi, nút điều khiển (mobile), rồi album ảnh
+LAYOUT: thanh HUD mỏng ở trên, bàn chơi lấp phần còn lại; hướng dẫn và album là popup
 */
 :root{color-scheme:dark;--bg:#140a0a;--panel:#1f1111;--line:#3a1c1c;--ink:#f6e9df;--mute:#b99c90;--red:#d7262e;--amber:#e8a33a;--gold:#ffd25a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a0f0f 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 48px}
-h1{font:400 clamp(30px,6vw,46px)/1.05 Bungee,Rubik,sans-serif;margin:0;color:var(--ink);text-shadow:0 0 24px rgba(215,38,46,.55)}
-.sub{color:var(--mute);margin:4px 0 16px}
-.hud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:baseline;margin-bottom:10px}
-.hud b{font:400 22px Bungee,sans-serif;color:var(--amber);white-space:nowrap}
-.hud span{color:var(--mute);font-size:14px}
-.chips{display:flex;gap:6px;margin-left:auto;min-height:28px}
-.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:#3a1414;color:var(--ink);white-space:nowrap}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a0f0f 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px max(2vw,10px)}
+h1{font:400 22px/1 Bungee,Rubik,sans-serif;margin:0;color:var(--ink);text-shadow:0 0 18px rgba(215,38,46,.6)}
+.stat{white-space:nowrap}.stat span{color:var(--mute);font-size:13px}
+.stat b{font:400 18px Bungee,sans-serif;color:var(--amber)}
+.chips{display:flex;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;color:var(--ink);white-space:nowrap}
 .chip.slow{background:#1d3550}.chip.x2{background:#5a4210;color:var(--gold)}
-.board{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#0d0606;box-shadow:0 0 0 2px var(--line),0 20px 60px rgba(0,0,0,.6),0 0 80px rgba(215,38,46,.18)}
-.board canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:rgba(14,5,5,.78);backdrop-filter:blur(2px)}
-.overlay[hidden]{display:none}
-.overlay h2{font:400 clamp(24px,5vw,36px)/1.1 Bungee,sans-serif;margin:0 0 8px}
+.tools{display:flex;gap:6px;margin-left:auto}
+.tools button{min-height:36px;min-width:36px;padding:0 12px;font-size:14px;background:#2c1515}
+.stage{flex:1;display:grid;place-items:center;padding:0 max(2vw,8px) max(2vw,8px);min-height:0}
+.board{position:relative;border-radius:12px;overflow:hidden;background:#0d0606;box-shadow:0 0 0 2px var(--line),0 20px 60px rgba(0,0,0,.6),0 0 80px rgba(215,38,46,.18)}
+.board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:rgba(14,5,5,.78)}
+.overlay[hidden],.modal[hidden]{display:none}
+.overlay h2,.modal h2{font:400 clamp(24px,5vw,34px)/1.1 Bungee,sans-serif;margin:0 0 8px}
 .overlay p{margin:4px 0;color:var(--mute)}
-.overlay .big{font:400 40px Bungee,sans-serif;color:var(--amber)}
-.legend{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:4px 18px;justify-content:center;margin:12px 0;font-size:14px;color:var(--ink);text-align:left}
+.big{font:400 44px Bungee,sans-serif;color:var(--amber)}
 button{font:500 16px Rubik,sans-serif;min-height:44px;padding:0 22px;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}
-button:hover{filter:brightness(1.1)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:hover{filter:brightness(1.12)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.ghost{background:#3a1c1c}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin:16px 0 0}
-.pad button{padding:0;font-size:22px;background:#2c1515}
-.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
-@media(hover:none),(max-width:600px){.pad{display:grid}}
-.keys{color:var(--mute);font-size:14px;margin-top:10px}
-h3{font:400 22px Bungee,sans-serif;margin:36px 0 4px}
-.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+/* Popup */
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(8,3,3,.8)}
+.card{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border-radius:16px;padding:24px;box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.7)}
+.card.wide{width:min(820px,100%)}
+.card h4{margin:18px 0 8px;font-size:15px;color:var(--amber)}
+.card p{margin:4px 0;color:var(--mute)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ctl div{background:#2a1616;border-radius:10px;padding:10px 12px;font-size:14px}
+.ctl b{display:block;color:var(--ink);margin-bottom:2px}
+kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:5px;background:#3a2020;border-bottom:2px solid #160a0a;font:500 13px Rubik,sans-serif;text-align:center;color:var(--ink)}
+.items{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;font-size:14px}
+.item canvas{width:36px;height:36px;flex:none;background:#120707;border-radius:8px}
+.item b{color:var(--ink)}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:12px}
 .photo{background:#f3ece4;padding:8px 8px 10px;border-radius:4px;color:#2a1a14;box-shadow:0 8px 20px rgba(0,0,0,.45);transform:rotate(var(--r))}
 .photo canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:2px}
-.photo p{margin:6px 0 0;font-size:13px;font-weight:500}
+.photo p{margin:6px 0 0;font-size:13px;font-weight:500;color:inherit}
 .photo.locked{background:#2a1717;color:var(--mute)}
-.help-btn{min-width:44px;padding:0;font:400 18px Bungee,sans-serif}
-/* Popup hướng dẫn */
-.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(10,3,3,.74);backdrop-filter:blur(3px)}
-.modal[hidden]{display:none}
-.card{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px clamp(18px,4vw,28px);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(215,38,46,.2);animation:pop .22s ease-out}
-@keyframes pop{from{transform:translateY(10px) scale(.96);opacity:0}}
-.card h2{font:400 28px/1.1 Bungee,sans-serif;margin:0 0 6px}
-.card h4{font:700 14px Rubik,sans-serif;color:var(--amber);margin:20px 0 8px}
-.card p{margin:0;color:var(--mute)}
-.list{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
-.list .keys2{display:flex;gap:4px;flex-wrap:wrap}
-kbd{display:inline-block;min-width:30px;padding:3px 7px;border-radius:6px;background:#2c1515;border:1px solid #4a2626;border-bottom-width:3px;font:500 14px Rubik,sans-serif;text-align:center;color:var(--ink)}
-.list img{width:40px;height:40px;image-rendering:pixelated;background:#120707;border-radius:8px;padding:5px;display:block}
-.list b{color:var(--ink);font-weight:500}
-.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:16px;color:var(--mute);font-size:14px;cursor:pointer}
-.check input{width:18px;height:18px;accent-color:var(--red)}
-@media(prefers-reduced-motion:reduce){.photo{transform:none}.card{animation:none}}
+@media(max-width:600px){h1{font-size:18px}.ctl{grid-template-columns:minmax(0,1fr)}.card{padding:18px}.tools button{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.photo{transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Film Snake</h1>
-  <p class="sub">Nhặt cuộn phim, kéo dài dải phim, mở khoá ảnh vào album.</p>
-
-  <div class="hud">
-    <div><span>Điểm </span><b id="score">0</b></div>
-    <div><span>Kỷ lục </span><b id="best">0</b></div>
-    <div><span>Album </span><b id="count">0/6</b></div>
+<div class="app">
+  <header class="top">
+    <h1>Film Snake</h1>
+    <div class="stat"><span>Điểm </span><b id="score">0</b></div>
+    <div class="stat"><span>Kỷ lục </span><b id="best">0</b></div>
     <div class="chips" id="chips"></div>
-    <button class="ghost help-btn" id="helpBtn" aria-label="Cách chơi" title="Cách chơi">?</button>
+    <div class="tools">
+      <button id="btnPause" aria-label="Tạm dừng">II</button>
+      <button id="btnHelp" aria-label="Hướng dẫn">?</button>
+      <button id="btnAlbum">Album <span id="count">0/6</span></button>
+      <button id="btnFull" aria-label="Toàn màn hình"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button>
+    </div>
+  </header>
+  <div class="stage" id="stage">
+    <div class="board" id="board">
+      <canvas id="game"></canvas>
+      <div class="overlay" id="overlay" hidden></div>
+    </div>
   </div>
-
-  <div class="board">
-    <canvas id="game" width="480" height="360"></canvas>
-    <div class="overlay" id="overlay"></div>
-  </div>
-
-  <div class="pad" id="pad">
-    <button class="u" data-d="up" aria-label="Lên">▲</button>
-    <button class="l" data-d="left" aria-label="Trái">◀</button>
-    <button class="d" data-d="down" aria-label="Xuống">▼</button>
-    <button class="r" data-d="right" aria-label="Phải">▶</button>
-  </div>
-  <p class="keys">Phím mũi tên hoặc WASD để đi · P hoặc Esc để tạm dừng · Trên điện thoại: vuốt trên bàn chơi.</p>
-
-  <h3>Album ảnh</h3>
-  <p class="sub">Ảnh hiếm xuất hiện ngẫu nhiên trong lúc chơi và biến mất sau 6 giây. Ảnh ở đây là hình vẽ tạm, sau này thay bằng ảnh bạn chụp.</p>
-  <div class="album" id="album"></div>
 </div>
 
-<!-- Popup hướng dẫn chơi -->
-<div class="modal" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+<!-- POPUP HƯỚNG DẪN: hiện trước khi chơi -->
+<div class="modal" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="card">
-    <h2 id="helpTitle">Cách chơi</h2>
-    <p>Bạn điều khiển một dải phim có đầu là máy ảnh. Nhặt cuộn phim để dải phim dài thêm, gom ảnh hiếm vào album.</p>
-
+    <h2 id="guideTitle">Cách chơi</h2>
+    <p>Bạn là một dải phim có đầu là máy ảnh. Nhặt cuộn phim để dải phim dài ra và kiếm điểm. Đừng đâm vào tường hay vào chính mình.</p>
     <h4>Điều khiển</h4>
-    <div class="list">
-      <div class="keys2"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></div><span>Di chuyển (hoặc <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>)</span>
-      <div class="keys2"><kbd>P</kbd><kbd>Esc</kbd></div><span>Tạm dừng</span>
-      <div class="keys2"><kbd>Vuốt</kbd></div><span>Trên điện thoại: vuốt trên bàn chơi hoặc bấm nút mũi tên</span>
+    <div class="ctl">
+      <div><b>Máy tính</b><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> hoặc <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> để đi<br><kbd>P</kbd> hoặc <kbd>Esc</kbd> để tạm dừng</div>
+      <div><b>Điện thoại</b>Vuốt lên, xuống, trái, phải trên bàn chơi để đổi hướng. Nút II ở trên để tạm dừng.</div>
     </div>
-
     <h4>Vật phẩm</h4>
-    <div class="list">
-      <img data-icon="roll" alt=""><span><b>Cuộn phim</b> · +10 điểm, dải phim dài thêm 1 khung</span>
-      <img data-icon="flash" alt=""><span><b>Tia flash</b> · rắn chạy chậm lại trong 5 giây</span>
-      <img data-icon="lens" alt=""><span><b>Ống kính vàng</b> · x2 điểm trong 8 giây</span>
-      <img data-icon="photo" alt=""><span><b>Ảnh hiếm</b> · +50 điểm và mở khoá 1 ảnh trong album</span>
+    <div class="items">
+      <div class="item"><canvas data-icon="film"></canvas><span><b>Cuộn phim</b>: +10 điểm, dải phim dài thêm 1 khung</span></div>
+      <div class="item"><canvas data-icon="flash"></canvas><span><b>Tia flash</b>: rắn chạy chậm lại trong 5 giây</span></div>
+      <div class="item"><canvas data-icon="lens"></canvas><span><b>Ống kính vàng</b>: nhân đôi điểm trong 8 giây</span></div>
+      <div class="item"><canvas data-icon="photo"></canvas><span><b>Ảnh hiếm</b>: +50 điểm và mở khoá 1 ảnh trong album. Biến mất sau 6 giây!</span></div>
     </div>
+    <p style="margin-top:14px">Càng nhiều điểm, rắn càng chạy nhanh.</p>
+    <div class="row"><button id="btnPlay">Chơi ngay</button></div>
+  </div>
+</div>
 
-    <h4>Lưu ý</h4>
-    <p>Đâm vào tường hoặc vào chính dải phim là hết lượt. Vật phẩm biến mất sau 6 giây và nhấp nháy khi sắp hết. Càng nhiều điểm, rắn chạy càng nhanh.</p>
-
-    <label class="check"><input type="checkbox" id="noHelp"> Không hiện lại hướng dẫn này</label>
-    <div class="row" style="justify-content:flex-start"><button id="helpPlay">Đã hiểu, chơi thôi</button></div>
+<!-- POPUP ALBUM -->
+<div class="modal" id="albumModal" role="dialog" aria-modal="true" aria-labelledby="albumTitle" hidden>
+  <div class="card wide">
+    <h2 id="albumTitle">Album ảnh</h2>
+    <p>Ảnh hiếm xuất hiện ngẫu nhiên trong lúc chơi. Ảnh ở đây là hình vẽ tạm, sau này thay bằng ảnh bạn chụp.</p>
+    <div class="album" id="album"></div>
+    <div class="row"><button id="btnCloseAlbum">Đóng</button></div>
   </div>
 </div>
 
 <script>
 {
 // ====== CẤU HÌNH ======
-const COLS = 20, ROWS = 15, CELL = 24;          // lưới 20x15 ô, mỗi ô 24px
+const CELL = 24;                                 // kích thước 1 ô (đơn vị vẽ)
+let COLS = 20, ROWS = 15;                        // số ô, tự đổi theo hình dạng màn hình
 const ITEM_LIFE = 6000;                          // vật phẩm tồn tại 6 giây
 const PHOTOS = ['Hoàng hôn phố', 'Núi sương', 'Biển đêm', 'Phố lồng đèn', 'Rừng thông', 'Chiều mưa'];
 const DIRS = { up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0} };
 
-const cv = document.getElementById('game');
-let ctx = cv.getContext('2d');                   // let: để tạm đổi sang canvas nhỏ khi vẽ icon hướng dẫn
 const $ = id => document.getElementById(id);
+const cv = $('game'), ctx = cv.getContext('2d');
+const stage = $('stage'), board = $('board'), overlay = $('overlay');
 
 // ====== LƯU TRỮ (có thể không có trong một số trình duyệt) ======
 function load(key, fallback){ try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } }
 function save(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch(e){} }
-
 let best = load('fs-best', 0);
 let unlocked = load('fs-album', [false,false,false,false,false,false]);
 
 // ====== TRẠNG THÁI GAME ======
 let snake, prevSnake, dir, queue, food, item, score, clock, slowUntil, doubleUntil, newPhotos;
 let state = 'menu';                              // menu | play | pause | over
-let flashFx = 0;                                 // hiệu ứng chớp sáng khi ăn
+let flashFx = 0;
+
+// Chọn kích thước lưới theo màn hình: màn dọc → lưới dọc, màn rộng → lưới ngang
+function chooseGrid(){
+  const w = stage.clientWidth || 800, h = (stage.clientHeight || 600) - 8, a = w / h;
+  if(a >= 1){ ROWS = 15; COLS = Math.max(15, Math.min(28, Math.round(15*a))); }
+  else      { COLS = 15; ROWS = Math.max(15, Math.min(28, Math.round(15/a))); }
+}
 
 function reset(){
-  snake = [{x:6,y:7},{x:5,y:7},{x:4,y:7}];
+  chooseGrid(); fit();
+  const y = Math.floor(ROWS/2);
+  snake = [{x:6,y},{x:5,y},{x:4,y}];
   prevSnake = snake.map(s => ({...s}));          // vị trí ở nhịp trước, dùng để trượt mượt
   dir = DIRS.right; queue = [];
   score = 0; clock = 0; slowUntil = 0; doubleUntil = 0;
-  item = null; newPhotos = [];
+  item = null; newPhotos = []; food = null;
   food = emptyCell();
 }
 
-// Tìm một ô trống ngẫu nhiên (không trùng rắn, mồi, vật phẩm)
+// Co giãn bàn chơi cho vừa khung, giữ đúng tỉ lệ lưới; vẽ nét theo mật độ điểm ảnh của màn hình
+let scale = 1;
+function fit(){
+  const cs = getComputedStyle(stage);           // trừ phần padding của khung chứa
+  const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4;
+  const ratio = COLS / ROWS;
+  let w = aw, h = aw / ratio;
+  if(h > ah){ h = ah; w = ah * ratio; }
+  board.style.width = Math.floor(w) + 'px'; board.style.height = Math.floor(h) + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  scale = cv.width / (COLS * CELL);
+}
+const ro = new ResizeObserver(fit); ro.observe(stage);
+
 function emptyCell(){
   while(true){
     const c = { x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS) };
@@ -171,7 +184,6 @@ function emptyCell(){
 }
 const same = (a,b) => a.x === b.x && a.y === b.y;
 
-// Tốc độ: càng nhiều điểm càng nhanh; đèn flash làm chậm lại
 function interval(){
   const base = Math.max(70, 150 - Math.floor(score/50)*8);
   return clock < slowUntil ? base*1.6 : base;
@@ -184,43 +196,49 @@ function turn(name){
   const last = queue.length ? queue[queue.length-1] : dir;
   if(d.x === -last.x && d.y === -last.y) return;  // không cho quay đầu 180°
   if(d === last) return;
-  if(queue.length < 2) queue.push(d);             // nhớ tối đa 2 lượt rẽ
+  if(queue.length < 2) queue.push(d);
 }
 
 const KEYMAP = { ArrowUp:'up', KeyW:'up', ArrowDown:'down', KeyS:'down', ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right' };
 document.addEventListener('keydown', e => {
-  // Khi popup hướng dẫn đang mở: chỉ Esc để đóng, các phím khác không điều khiển game
-  if(!helpModal.hidden){ if(e.code === 'Escape'){ pendingStart = false; closeHelp(); } return; }
-  if(KEYMAP[e.code]){ e.preventDefault(); if(state === 'menu' || state === 'over'){ requestStart(); if(state !== 'play') return; } turn(KEYMAP[e.code]); return; }
+  const guideOpen = !$('guide').hidden, albumOpen = !$('albumModal').hidden;
+  if(albumOpen){ if(e.code === 'Escape') closeAlbum(); return; }
+  if(guideOpen){
+    if(KEYMAP[e.code] || e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); closeGuide(); }
+    return;
+  }
+  if(KEYMAP[e.code]){ e.preventDefault(); if(state === 'over') start(); turn(KEYMAP[e.code]); return; }
   if(e.code === 'KeyP' || e.code === 'Escape'){ togglePause(); return; }
-  if((e.code === 'Space' || e.code === 'Enter') && state !== 'play' && document.activeElement.tagName !== 'BUTTON'){ e.preventDefault(); state === 'pause' ? togglePause() : requestStart(); }
+  if((e.code === 'Space' || e.code === 'Enter') && document.activeElement.tagName !== 'BUTTON'){
+    e.preventDefault(); if(state === 'pause') togglePause(); else if(state === 'over') start();
+  }
 });
-$('pad').addEventListener('click', e => { const b = e.target.closest('button'); if(b) turn(b.dataset.d); });
 
 // Vuốt trên điện thoại
 let touch0 = null;
-cv.addEventListener('touchstart', e => { touch0 = e.touches[0]; }, {passive:true});
-cv.addEventListener('touchend', e => {
+cv.addEventListener('touchstart', e => { touch0 = e.touches[0]; e.preventDefault(); }, {passive:false});
+cv.addEventListener('touchmove', e => {
   if(!touch0) return;
-  const t = e.changedTouches[0], dx = t.clientX - touch0.clientX, dy = t.clientY - touch0.clientY;
-  if(Math.max(Math.abs(dx), Math.abs(dy)) > 20) turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
-  touch0 = null;
-});
+  const t = e.touches[0], dx = t.clientX - touch0.clientX, dy = t.clientY - touch0.clientY;
+  if(Math.max(Math.abs(dx), Math.abs(dy)) > 24){         // rẽ ngay khi vuốt đủ xa, không cần nhấc tay
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    touch0 = t;
+  }
+  e.preventDefault();
+}, {passive:false});
+cv.addEventListener('touchend', () => { touch0 = null; });
 
-// ====== LOGIC MỖI BƯỚC (TICK) ======
+// ====== LOGIC MỖI NHỊP ======
 function step(){
   if(queue.length) dir = queue.shift();
-  prevSnake = snake.map(s => ({...s}));           // lưu lại vị trí cũ trước khi đi
+  prevSnake = snake.map(s => ({...s}));
   const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-
-  // Va vào tường hoặc vào thân mình → thua
   const hitWall = head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS;
   const hitSelf = snake.slice(0, -1).some(s => same(s, head));
   if(hitWall || hitSelf) return gameOver();
 
   snake.unshift(head);
   let grew = false;
-
   if(same(head, food)){
     score += clock < doubleUntil ? 20 : 10;
     grew = true; flashFx = 1;
@@ -228,14 +246,14 @@ function step(){
     maybeSpawnItem();
   }
   if(item && same(head, item)){ useItem(item.type); item = null; }
-  if(!grew) snake.pop();                          // không ăn thì đuôi rút lại → rắn "di chuyển"
+  if(!grew) snake.pop();
   updateHud();
 }
 
 function maybeSpawnItem(){
   if(item || Math.random() > 0.3) return;
   const types = ['flash', 'lens'];
-  if(unlocked.includes(false)) types.push('photo', 'photo');   // ảnh hiếm hay ra hơn khi album chưa đủ
+  if(unlocked.includes(false)) types.push('photo', 'photo');
   const c = emptyCell();
   item = { ...c, type: types[Math.floor(Math.random()*types.length)], until: clock + ITEM_LIFE };
 }
@@ -262,7 +280,7 @@ function frame(t){
   if(state === 'play'){
     clock += dt; acc += dt;
     while(acc >= interval() && state === 'play'){ acc -= interval(); step(); }
-    if(item && clock > item.until) item = null;   // vật phẩm hết hạn
+    if(item && clock > item.until) item = null;
     renderChips();
   }
   flashFx = Math.max(0, flashFx - dt/250);
@@ -272,99 +290,99 @@ function frame(t){
 
 // ====== VẼ ======
 function draw(){
-  // Nền phòng tối + lưới mờ
-  ctx.fillStyle = '#120707'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const W = COLS*CELL, H = ROWS*CELL;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);    // vẽ theo đơn vị ô, tự phóng to theo màn hình
+  ctx.fillStyle = '#120707'; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(215,38,46,.07)'; ctx.lineWidth = 1;
-  for(let x = 0; x <= COLS; x++){ ctx.beginPath(); ctx.moveTo(x*CELL+.5, 0); ctx.lineTo(x*CELL+.5, cv.height); ctx.stroke(); }
-  for(let y = 0; y <= ROWS; y++){ ctx.beginPath(); ctx.moveTo(0, y*CELL+.5); ctx.lineTo(cv.width, y*CELL+.5); ctx.stroke(); }
-  // Vầng đèn đỏ an toàn
-  const g = ctx.createRadialGradient(cv.width/2, 0, 10, cv.width/2, 0, 360);
+  for(let x = 0; x <= COLS; x++){ ctx.beginPath(); ctx.moveTo(x*CELL, 0); ctx.lineTo(x*CELL, H); ctx.stroke(); }
+  for(let y = 0; y <= ROWS; y++){ ctx.beginPath(); ctx.moveTo(0, y*CELL); ctx.lineTo(W, y*CELL); ctx.stroke(); }
+  const g = ctx.createRadialGradient(W/2, 0, 10, W/2, 0, Math.max(W, H)*.8);
   g.addColorStop(0, 'rgba(215,38,46,.22)'); g.addColorStop(1, 'rgba(215,38,46,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
-
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if(!snake) return;
-  drawFilmRoll(food.x, food.y);
-  if(item){
-    const blink = item.until - clock < 1500 && Math.floor(clock/120) % 2;   // nhấp nháy khi sắp hết hạn
-    if(!blink) drawItem(item);
-  }
-  // ---- TRƯỢT MƯỢT (nội suy) ----
-  // t chạy từ 0 → 1 trong khoảng thời gian giữa 2 nhịp.
-  // Mỗi đốt được vẽ ở giữa vị trí cũ (prevSnake) và vị trí mới (snake) theo t,
-  // nên rắn trượt liên tục thay vì nhảy từng ô.
-  const t = state === 'over' ? 1 : Math.min(1, acc / interval());
-  const pos = snake.map((s, i) => {
-    const p = prevSnake[i] || s;                  // đốt mới mọc thêm thì đứng yên
-    return { x: p.x + (s.x - p.x)*t, y: p.y + (s.y - p.y)*t };
-  });
 
-  // Nền dải phim: một đường dày nối tâm các đốt → thân liền, không hở ở góc
+  drawFilmRoll(ctx, food.x*CELL, food.y*CELL, Math.sin(clock/200));
+  if(item){
+    const blink = item.until - clock < 1500 && Math.floor(clock/120) % 2;
+    if(!blink) drawItem(ctx, item.type, item.x*CELL, item.y*CELL);
+  }
+
+  // Trượt mượt: vẽ mỗi đốt ở giữa vị trí cũ và mới theo t (0 → 1)
+  const t = state === 'over' ? 1 : Math.min(1, acc / interval());
+  const pos = snake.map((s, i) => { const p = prevSnake[i] || s; return { x: p.x + (s.x-p.x)*t, y: p.y + (s.y-p.y)*t }; });
+
   ctx.strokeStyle = '#2b211b'; ctx.lineWidth = CELL - 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath();
   pos.forEach((p, i) => { const X = p.x*CELL + CELL/2, Y = p.y*CELL + CELL/2; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
   ctx.stroke();
-  // Khung ảnh trên dải phim, vẽ từ đuôi lên đầu
-  for(let i = pos.length - 1; i > 0; i--) drawFrame(pos[i].x, pos[i].y, i);
+  for(let i = pos.length - 1; i > 0; i--) drawFrame(ctx, pos[i].x*CELL, pos[i].y*CELL, i);
 
-  // Máy ảnh xoay theo hướng đang đi
   const h0 = prevSnake[0], h1 = snake[0];
-  const ang = (h0.x !== h1.x || h0.y !== h1.y) ? Math.atan2(h1.y - h0.y, h1.x - h0.x) : Math.atan2(dir.y, dir.x);
-  drawCamera(pos[0].x, pos[0].y, ang);
+  const ang = (h0.x !== h1.x || h0.y !== h1.y) ? Math.atan2(h1.y-h0.y, h1.x-h0.x) : Math.atan2(dir.y, dir.x);
+  drawCamera(ctx, pos[0].x*CELL, pos[0].y*CELL, ang);
 
-  if(flashFx > 0){ ctx.fillStyle = `rgba(255,245,230,${flashFx*.25})`; ctx.fillRect(0, 0, cv.width, cv.height); }
+  if(flashFx > 0){ ctx.fillStyle = `rgba(255,245,230,${flashFx*.25})`; ctx.fillRect(0, 0, W, H); }
 }
 
-function drawFrame(cx, cy, i){
-  const x = cx*CELL, y = cy*CELL;
-  ctx.fillStyle = i % 2 ? '#e8a33a' : '#c98428';           // ô ảnh màu hổ phách xen kẽ
-  ctx.fillRect(x+6, y+6, CELL-12, CELL-12);
-  ctx.fillStyle = '#120707';                                // lỗ răng phim
-  for(let k = 0; k < 3; k++){ ctx.fillRect(x+3+k*7, y+2, 3, 2); ctx.fillRect(x+3+k*7, y+CELL-4, 3, 2); }
+// Các hàm vẽ nhận g (bút vẽ) và toạ độ góc trên-trái của ô → dùng lại được cho icon trong popup
+function drawFrame(g, x, y, i){
+  g.fillStyle = i % 2 ? '#e8a33a' : '#c98428';
+  g.fillRect(x+6, y+6, CELL-12, CELL-12);
+  g.fillStyle = '#120707';
+  for(let k = 0; k < 3; k++){ g.fillRect(x+3+k*7, y+2, 3, 2); g.fillRect(x+3+k*7, y+CELL-4, 3, 2); }
 }
 
-function drawCamera(cx, cy, ang){
+function drawCamera(g, x0, y0, ang){
   const m = CELL/2;
-  ctx.save();
-  ctx.translate(cx*CELL + m, cy*CELL + m);        // dời gốc toạ độ về tâm ô
-  ctx.rotate(ang + Math.PI/2);                    // xoay cho nút chụp hướng về phía trước
+  g.save(); g.translate(x0 + m, y0 + m); g.rotate(ang + Math.PI/2);
   const x = -m, y = -m;
-  ctx.fillStyle = '#1a1a1d'; roundRect(x+1, y+3, CELL-2, CELL-6, 4); ctx.fill();
-  ctx.fillStyle = '#3a3a40'; ctx.fillRect(x+4, y+1, 7, 3);             // nút chụp
-  ctx.fillStyle = '#5b6470'; ctx.beginPath(); ctx.arc(x+m, y+m, 6.5, 0, 7); ctx.fill();
-  ctx.fillStyle = '#0b0f14'; ctx.beginPath(); ctx.arc(x+m, y+m, 4.5, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(x+m-1.5, y+m-1.5, 1.4, 0, 7); ctx.fill();
-  ctx.fillStyle = '#d7262e'; ctx.beginPath(); ctx.arc(x+CELL-5, y+6, 1.6, 0, 7); ctx.fill();
-  ctx.restore();
+  g.fillStyle = '#1a1a1d'; rr(g, x+1, y+3, CELL-2, CELL-6, 4); g.fill();
+  g.fillStyle = '#3a3a40'; g.fillRect(x+4, y+1, 7, 3);
+  g.fillStyle = '#5b6470'; g.beginPath(); g.arc(0, 0, 6.5, 0, 7); g.fill();
+  g.fillStyle = '#0b0f14'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(-1.5, -1.5, 1.4, 0, 7); g.fill();
+  g.fillStyle = '#d7262e'; g.beginPath(); g.arc(x+CELL-5, y+6, 1.6, 0, 7); g.fill();
+  g.restore();
 }
 
-function drawFilmRoll(cx, cy){
-  const x = cx*CELL, y = cy*CELL, bob = Math.sin(clock/200)*1;
-  ctx.fillStyle = '#f2c230'; roundRect(x+6, y+5+bob, 12, 15, 2); ctx.fill();
-  ctx.fillStyle = '#222'; ctx.fillRect(x+6, y+5+bob, 12, 3); ctx.fillRect(x+6, y+17+bob, 12, 3);
-  ctx.fillStyle = '#d7262e'; ctx.fillRect(x+8, y+11+bob, 8, 3);
+function drawFilmRoll(g, x, y, bob = 0){
+  g.fillStyle = '#f2c230'; rr(g, x+6, y+5+bob, 12, 15, 2); g.fill();
+  g.fillStyle = '#222'; g.fillRect(x+6, y+5+bob, 12, 3); g.fillRect(x+6, y+17+bob, 12, 3);
+  g.fillStyle = '#d7262e'; g.fillRect(x+8, y+11+bob, 8, 3);
 }
 
-function drawItem(it){
-  const x = it.x*CELL, y = it.y*CELL, m = CELL/2;
-  ctx.save(); ctx.shadowBlur = 12;
-  if(it.type === 'flash'){
-    ctx.shadowColor = '#9fd2ff'; ctx.fillStyle = '#e8f4ff';
-    ctx.beginPath(); ctx.moveTo(x+14, y+2); ctx.lineTo(x+6, y+13); ctx.lineTo(x+11, y+13); ctx.lineTo(x+9, y+22); ctx.lineTo(x+18, y+10); ctx.lineTo(x+13, y+10); ctx.closePath(); ctx.fill();
-  } else if(it.type === 'lens'){
-    ctx.shadowColor = '#ffd25a'; ctx.strokeStyle = '#ffd25a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(x+m, y+m, 8, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#ffd25a'; ctx.beginPath(); ctx.arc(x+m, y+m, 3, 0, 7); ctx.fill();
+function drawItem(g, type, x, y){
+  const m = CELL/2;
+  g.save(); g.shadowBlur = 12;
+  if(type === 'flash'){
+    g.shadowColor = '#9fd2ff'; g.fillStyle = '#e8f4ff';
+    g.beginPath(); g.moveTo(x+14, y+2); g.lineTo(x+6, y+13); g.lineTo(x+11, y+13); g.lineTo(x+9, y+22); g.lineTo(x+18, y+10); g.lineTo(x+13, y+10); g.closePath(); g.fill();
+  } else if(type === 'lens'){
+    g.shadowColor = '#ffd25a'; g.strokeStyle = '#ffd25a'; g.lineWidth = 3;
+    g.beginPath(); g.arc(x+m, y+m, 8, 0, 7); g.stroke();
+    g.fillStyle = '#ffd25a'; g.beginPath(); g.arc(x+m, y+m, 3, 0, 7); g.fill();
   } else {
-    ctx.shadowColor = '#fff'; ctx.fillStyle = '#f3ece4'; ctx.fillRect(x+3, y+3, 18, 19);
-    const gr = ctx.createLinearGradient(0, y+5, 0, y+17); gr.addColorStop(0, '#ff8a4c'); gr.addColorStop(1, '#6b2f8f');
-    ctx.fillStyle = gr; ctx.fillRect(x+5, y+5, 14, 12);
+    g.shadowColor = '#fff'; g.fillStyle = '#f3ece4'; g.fillRect(x+3, y+3, 18, 19);
+    const gr = g.createLinearGradient(0, y+5, 0, y+17); gr.addColorStop(0, '#ff8a4c'); gr.addColorStop(1, '#6b2f8f');
+    g.fillStyle = gr; g.fillRect(x+5, y+5, 14, 12);
   }
-  ctx.restore();
+  g.restore();
 }
 
-function roundRect(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function rr(g, x, y, w, h, r){ g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
 
-// ====== ẢNH TẠM CHO ALBUM (vẽ bằng code, sau thay bằng ảnh thật) ======
+// Icon trong popup hướng dẫn: dùng lại đúng hàm vẽ của game
+function drawIcons(){
+  document.querySelectorAll('canvas[data-icon]').forEach(c => {
+    const dpr = window.devicePixelRatio || 1;
+    c.width = 36*dpr; c.height = 36*dpr;
+    const g = c.getContext('2d'); g.setTransform(1.5*dpr, 0, 0, 1.5*dpr, 0, 0);
+    const k = c.dataset.icon;
+    if(k === 'film') drawFilmRoll(g, 0, 0); else drawItem(g, k, 0, 0);
+  });
+}
+
+// ====== ẢNH TẠM CHO ALBUM ======
 function drawScene(c, i){
   const g = c.getContext('2d'), w = c.width, h = c.height;
   const sky = (a, b) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
@@ -395,90 +413,76 @@ function renderAlbum(){
   $('count').textContent = unlocked.filter(Boolean).length + '/6';
 }
 
-// ====== HUD & MÀN HÌNH PHỦ ======
-function updateHud(){
-  $('score').textContent = score;
-  $('best').textContent = Math.max(best, score);
-}
+// ====== HUD ======
+function updateHud(){ $('score').textContent = score; $('best').textContent = Math.max(best, score); }
 let chipKey = '';
 function renderChips(){
   const s = slowUntil > clock ? Math.ceil((slowUntil-clock)/1000) : 0;
   const d = doubleUntil > clock ? Math.ceil((doubleUntil-clock)/1000) : 0;
   const key = s + '|' + d; if(key === chipKey) return; chipKey = key;
-  $('chips').innerHTML = (s ? `<span class="chip slow">Chậm ${s}s</span>` : '') + (d ? `<span class="chip x2">x2 điểm ${d}s</span>` : '');
+  $('chips').innerHTML = (s ? `<span class="chip slow">Chậm ${s}s</span>` : '') + (d ? `<span class="chip x2">x2 ${d}s</span>` : '');
 }
 
-const overlay = $('overlay');
+// ====== MÀN HÌNH PHỦ & POPUP ======
 function showOverlay(kind){
   overlay.hidden = false;
-  if(kind === 'menu') overlay.innerHTML = `<div>
-      <h2>Sẵn sàng chụp?</h2>
-      <p>Nhặt cuộn phim để dải phim dài ra. Đừng đâm vào tường hay vào chính mình.</p>
-      <div class="row"><button id="go">Bắt đầu</button><button class="ghost" id="how">Cách chơi</button></div></div>`;
   if(kind === 'pause') overlay.innerHTML = `<div><h2>Tạm dừng</h2>
-      <div class="row"><button id="resume">Tiếp tục</button><button class="ghost" id="restart">Chơi lại</button><button class="ghost" id="how">Cách chơi</button></div></div>`;
+      <div class="row"><button id="resume">Tiếp tục</button><button class="ghost" id="restart">Chơi lại</button></div></div>`;
   if(kind === 'over'){
     const photos = newPhotos.map(i => PHOTOS[i]).join(', ');
     overlay.innerHTML = `<div><h2>Hết phim!</h2>
       <div class="big">${score}</div>
       <p>${score >= best && score > 0 ? 'Kỷ lục mới!' : 'Kỷ lục: ' + best}</p>
       ${photos ? `<p>Ảnh mới mở khoá: <b style="color:var(--ink)">${photos}</b></p>` : ''}
-      <div class="row"><button id="go">Chơi lại</button></div></div>`;
+      <div class="row"><button id="go">Chơi lại</button><button class="ghost" id="seeAlbum">Xem album</button></div></div>`;
   }
   const btn = overlay.querySelector('button'); if(btn) btn.focus();
 }
 overlay.addEventListener('click', e => {
-  if(e.target.id === 'go' || e.target.id === 'restart') requestStart();
-  if(e.target.id === 'resume') togglePause();
-  if(e.target.id === 'how') openHelp(false);
+  const id = e.target.id;
+  if(id === 'go' || id === 'restart') start();
+  if(id === 'resume') togglePause();
+  if(id === 'seeAlbum') openAlbum();
 });
 
-// ====== POPUP HƯỚNG DẪN ======
-const helpModal = $('help');
-let helpSeen = load('fs-help', false);           // người chơi đã tick "Không hiện lại"
-let helpShownThisVisit = false;                  // chỉ tự hiện 1 lần mỗi lần mở trang
-let pendingStart = false;                        // đóng popup xong thì vào game luôn
+let guideFromPause = false;
+function openGuide(){
+  if(state === 'play'){ state = 'pause'; showOverlay('pause'); }
+  guideFromPause = state === 'pause';
+  $('btnPlay').textContent = guideFromPause ? 'Quay lại' : 'Chơi ngay';
+  $('guide').hidden = false; $('btnPlay').focus();
+}
+function closeGuide(){
+  $('guide').hidden = true;
+  if(!guideFromPause) start();
+}
+function openAlbum(){
+  if(state === 'play'){ state = 'pause'; showOverlay('pause'); }
+  renderAlbum(); $('albumModal').hidden = false; $('btnCloseAlbum').focus();
+}
+function closeAlbum(){ $('albumModal').hidden = true; }
 
-function requestStart(){
-  if(!helpSeen && !helpShownThisVisit) openHelp(true);
-  else start();
-}
-function openHelp(thenStart){
-  if(state === 'play') togglePause();            // đang chơi thì tạm dừng trước
-  pendingStart = thenStart; helpShownThisVisit = true;
-  $('noHelp').checked = helpSeen;
-  $('helpPlay').textContent = thenStart ? 'Đã hiểu, chơi thôi' : 'Đóng';
-  helpModal.hidden = false;
-  $('helpPlay').focus();
-}
-function closeHelp(){
-  helpSeen = $('noHelp').checked; save('fs-help', helpSeen);
-  helpModal.hidden = true;
-  if(pendingStart){ pendingStart = false; start(); }
-  else if(!overlay.hidden){ const b = overlay.querySelector('button'); if(b) b.focus(); }
-}
-$('helpPlay').addEventListener('click', closeHelp);
-helpModal.addEventListener('click', e => { if(e.target === helpModal){ pendingStart = false; closeHelp(); } });   // bấm ra ngoài để đóng
-$('helpBtn').addEventListener('click', () => openHelp(false));
+$('btnPlay').addEventListener('click', closeGuide);
+$('btnHelp').addEventListener('click', openGuide);
+$('btnAlbum').addEventListener('click', openAlbum);
+$('btnCloseAlbum').addEventListener('click', closeAlbum);
+$('btnPause').addEventListener('click', () => { togglePause(); $('btnPause').blur(); });
 
-// Vẽ icon vật phẩm cho popup bằng chính các hàm vẽ trong game
-function makeIcons(){
-  const draws = {
-    roll:  () => drawFilmRoll(0, 0),
-    flash: () => drawItem({x:0, y:0, type:'flash'}),
-    lens:  () => drawItem({x:0, y:0, type:'lens'}),
-    photo: () => drawItem({x:0, y:0, type:'photo'}),
-  };
-  const main = ctx;
-  document.querySelectorAll('[data-icon]').forEach(img => {
-    const c = document.createElement('canvas'); c.width = c.height = CELL;
-    ctx = c.getContext('2d'); draws[img.dataset.icon]();
-    img.src = c.toDataURL();
-  });
-  ctx = main;                                    // trả lại canvas chính
-}
+// Toàn màn hình (một số trình duyệt như Safari trên iPhone không hỗ trợ → ẩn nút)
+const canFull = document.fullscreenEnabled && document.documentElement.requestFullscreen;
+if(!canFull) $('btnFull').hidden = true;
+$('btnFull').addEventListener('click', () => {
+  try {
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  } catch(e){}
+  $('btnFull').blur();
+});
 
-function start(){ reset(); acc = 0; state = 'play'; overlay.hidden = true; chipKey = ''; renderChips(); updateHud(); cv.focus(); }
+function start(){
+  reset(); acc = 0; state = 'play';
+  overlay.hidden = true; chipKey = ''; renderChips(); updateHud();
+}
 function togglePause(){
   if(state === 'play'){ state = 'pause'; showOverlay('pause'); }
   else if(state === 'pause'){ state = 'play'; overlay.hidden = true; }
@@ -489,12 +493,11 @@ function gameOver(){
   updateHud(); showOverlay('over');
 }
 
-// ====== KHỞI ĐỘNG ======
+// ====== KHỞI ĐỘNG: hiện popup hướng dẫn trước khi chơi ======
 $('best').textContent = best;
 renderAlbum();
+drawIcons();
 reset();
-makeIcons();
-showOverlay('menu');
 requestAnimationFrame(t => { last = t; frame(t); });
 }
 </script>
